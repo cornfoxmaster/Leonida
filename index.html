@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Leonida 3D — Open World Archipelago</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="hud">
+    <!-- Top Left Status -->
+    <div id="topLeftHud">
+      <div class="stat-pill">
+        <span id="charNameBadge">JASON</span>
+        <span id="careerBadge">CIVILIAN</span>
+      </div>
+      <div class="bars-wrap">
+        <div class="bar-row"><span class="bar-lbl">HP</span><div class="bar-bg"><div id="hpBar" class="bar-fill hp"></div></div></div>
+        <div class="bar-row"><span class="bar-lbl">AR</span><div class="bar-bg"><div id="armorBar" class="bar-fill armor"></div></div></div>
+        <div class="bar-row"><span class="bar-lbl">ST</span><div class="bar-bg"><div id="staminaBar" class="bar-fill stamina"></div></div></div>
+        <div class="bar-row" id="relRow"><span class="bar-lbl">DUO</span><div class="bar-bg"><div id="relBar" class="bar-fill rel"></div></div></div>
+      </div>
+      <div id="moneyDisplay">$2,500</div>
+      <div id="zoneDisplay">South Coast Boardwalk — Main Island</div>
+    </div>
+
+    <!-- Top Right Wanted, Time & Quick Icons -->
+    <div id="topRightHud">
+      <div id="wantedStars" aria-label="Wanted Level">
+        <span class="star" data-s="1">★</span>
+        <span class="star" data-s="2">★</span>
+        <span class="star" data-s="3">★</span>
+        <span class="star" data-s="4">★</span>
+        <span class="star" data-s="5">★</span>
+      </div>
+      <div id="clockWeatherPill">14:30 • SUNNY</div>
+      <div class="quick-btns">
+        <button id="btnPhone" class="hud-icon-btn" title="Leonida Phone">📱</button>
+        <button id="btnWeaponWheel" class="hud-icon-btn" title="Weapons & Gear">⚔️</button>
+        <button id="btnSettings" class="hud-icon-btn" title="Settings">⚙️</button>
+      </div>
+      <div id="weaponTag">FISTS</div>
+    </div>
+
+    <!-- Context Prompt Banner -->
+    <div id="contextPrompt" class="hidden">Tap ACTION to Interact</div>
+    <div id="toastBanner" class="hidden"></div>
+
+    <!-- Bottom Left Virtual Joystick -->
+    <div id="joystickZone">
+      <div id="joystickBase">
+        <div id="joystickStick"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Right Action Buttons & Mini-Map -->
+    <div id="bottomRightCluster">
+      <div id="touchButtons">
+        <button id="btnJump" class="action-btn secondary">JUMP / TRICK</button>
+        <button id="btnEnter" class="action-btn secondary">CAR / RIDE</button>
+        <button id="btnSteal" class="action-btn warn">STEAL / ACT</button>
+        <button id="btnAttack" class="action-btn primary">ATTACK / GAS</button>
+        <button id="btnBrake" class="action-btn secondary">BRAKE / AIM</button>
+      </div>
+      <div id="minimapWrap">
+        <canvas id="minimapCanvas" width="160" height="160"></canvas>
+        <div id="minimapLabel">LEONIDA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Smartphone Modal -->
+  <div id="phoneModal" class="modal hidden">
+    <div class="phone-frame">
+      <div class="phone-header">
+        <span>iFruit Leonida OS</span>
+        <button class="close-btn" data-close="phoneModal">✕</button>
+      </div>
+      <div class="phone-grid">
+        <button class="app-tile" data-app="vehicles">🚗<span>Vehicles (400)</span></button>
+        <button class="app-tile" data-app="careers">💼<span>Jobs & President</span></button>
+        <button class="app-tile" data-app="assassin">🎯<span>Dark-Web Hits</span></button>
+        <button class="app-tile" data-app="mafia">🎩<span>Mafia & Turf</span></button>
+        <button class="app-tile" data-app="social">📸<span>Bleeter Feed</span></button>
+        <button class="app-tile" data-app="weather">🌤️<span>Time & Weather</span></button>
+        <button class="app-tile" data-app="tuning">🔧<span>Vice Customs</span></button>
+        <button class="app-tile" data-app="stats">💪<span>RPG & Stats</span></button>
+      </div>
+      <div id="phoneAppContent" class="app-body">Select an app above to access Leonida services.</div>
+    </div>
+  </div>
+
+  <!-- Weapon & Gear Wheel Modal -->
+  <div id="weaponModal" class="modal hidden">
+    <div class="panel-box">
+      <div class="panel-header">
+        <h2>Arsenal (28 Weapons) & Pocket Gear</h2>
+        <button class="close-btn" data-close="weaponModal">✕</button>
+      </div>
+      <div class="tab-bar" id="weaponCats">
+        <button class="tab-btn active" data-wcat="all">All</button>
+        <button class="tab-btn" data-wcat="swords">Swords & Blades</button>
+        <button class="tab-btn" data-wcat="melee">Knives & Blunt</button>
+        <button class="tab-btn" data-wcat="guns">Pistols & SMGs</button>
+        <button class="tab-btn" data-wcat="heavy">Rifles & Heavy</button>
+        <button class="tab-btn" data-wcat="gear">Skateboard & Scuba</button>
+      </div>
+      <div id="weaponGrid" class="grid-list"></div>
+    </div>
+  </div>
+
+  <!-- Mega-Store / Interior Modal -->
+  <div id="storeModal" class="modal hidden">
+    <div class="panel-box">
+      <div class="panel-header">
+        <h2 id="storeTitle">Vice Wholesale</h2>
+        <button class="close-btn" data-close="storeModal">✕</button>
+      </div>
+      <p id="storeSubtitle" class="muted-text"></p>
+      <div id="storeItemsGrid" class="grid-list"></div>
+      <div class="panel-footer">
+        <button id="btnRobStore" class="danger-btn">🔫 Hold Up Cashier / Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Tab Settings Modal -->
+  <div id="settingsModal" class="modal hidden">
+    <div class="panel-box">
+      <div class="panel-header">
+        <h2>Game Settings & Customizer</h2>
+        <button class="close-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="tab-bar" id="settingsTabs">
+        <button class="tab-btn active" data-stab="char">1. Character</button>
+        <button class="tab-btn" data-stab="gameplay">2. Gameplay</button>
+        <button class="tab-btn" data-stab="graphics">3. Graphics</button>
+        <button class="tab-btn" data-stab="controls">4. Controls</button>
+        <button class="tab-btn" data-stab="audio">5. Audio & Save</button>
+      </div>
+      <div id="settingsBody" class="settings-body"></div>
+    </div>
+  </div>
+
+  <!-- Wasted / Busted / Jail Breakout Overlay -->
+  <div id="statusOverlay" class="overlay hidden">
+    <div class="overlay-card">
+      <h1 id="overlayTitle">BUSTED</h1>
+      <p id="overlayDesc">You were arrested by Leonida State Police.</p>
+      <div id="overlayActions" class="overlay-btns"></div>
+    </div>
+  </div>
+
+  <script src="graphics.js"></script>
+  <script src="world.js"></script>
+  <script src="entities.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
